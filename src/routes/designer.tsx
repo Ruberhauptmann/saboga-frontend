@@ -3,6 +3,7 @@ import {
   Link,
   useLoaderData,
 } from "react-router-dom";
+import EntityNetwork from "../components/entityNetwork";
 
 type Designer = components["schemas"]["DesignerDetail"];
 
@@ -10,7 +11,7 @@ function Designer() {
   const designer = useLoaderData() as Designer;
 
   return (
-    <div>
+    <div className="space-y-6">
       <title>{designer.name}</title>
 
       <h1 className="text-3xl">
@@ -21,6 +22,8 @@ function Designer() {
       {designer.boardgames!.map((game) => (
           <Link to={`/boardgame/${game.bgg_id}`}><h1 className="text-3xl">{game.name}</h1></Link>
       ))}
+
+      <EntityNetwork graphType="designer" bggId={designer.bgg_id} />
     </div>
   );
 }

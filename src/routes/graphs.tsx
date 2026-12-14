@@ -16,6 +16,8 @@ const TYPE_LABELS: Record<string, string> = {
   category: "Categories",
   designer: "Designers",
   family: "Families",
+  designer_style: "Designer styles",
+  category_mechanic: "Category ↔ mechanics",
 };
 
 function Graphs() {

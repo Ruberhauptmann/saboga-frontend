@@ -3,6 +3,7 @@ import {
   Link,
   useLoaderData,
 } from "react-router-dom";
+import EntityNetwork from "../components/entityNetwork";
 
 type Mechanic = components["schemas"]["MechanicDetail"];
 
@@ -10,7 +11,7 @@ function Mechanic() {
   const mechanic = useLoaderData() as Mechanic;
 
   return (
-    <div>
+    <div className="space-y-6">
       <title>{mechanic.name}</title>
 
       <h1 className="text-3xl">
@@ -21,6 +22,8 @@ function Mechanic() {
       {mechanic.boardgames!.map((game) => (
           <Link to={`/boardgame/${game.bgg_id}`}><h1 className="text-3xl">{game.name}</h1></Link>
       ))}
+
+      <EntityNetwork graphType="mechanic" bggId={mechanic.bgg_id} />
     </div>
   );
 }

@@ -225,6 +225,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/graphs/{graph_type}/communities/{community_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description One community of a projected graph, with its entities and games.
+         *
+         *     The community id is the one stored on nodes and in ``meta.communities``
+         *     of the latest snapshot. Games are resolved live from the catalog: the
+         *     best-ranked games that use at least one entity of the community.
+         */
+        get: operations["graphs_communities_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/graphs/{graph_type}/ego/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The neighborhood of one entity inside a projected graph.
+         *
+         *     Full designer/family graphs are too large to render; this returns only
+         *     the subgraph within ``depth`` hops of one node, which is what a detail
+         *     page actually shows.
+         */
+        get: operations["graphs_ego_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/graphs/{graph_type}/path/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Shortest path between two entities in a projected graph.
+         *
+         *     For designers this is the collaboration distance ("six degrees of
+         *     separation"); it works for every projection. Computed on the fly with
+         *     BFS over the stored edges of the latest snapshot.
+         */
+        get: operations["graphs_path_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mechanics/": {
         parameters: {
             query?: never;
@@ -364,6 +433,16 @@ export interface components {
             type?: string;
             readonly boardgame_count: number;
         };
+        Community: {
+            id: number;
+            size: number;
+            top_labels: string[];
+        };
+        CommunityDetail: {
+            community: components["schemas"]["Community"];
+            entities: components["schemas"]["GraphNode"][];
+            games: components["schemas"]["GameStat"][];
+        };
         DecadeStat: {
             decade: number;
             game_count: number;
@@ -385,6 +464,12 @@ export interface components {
             type?: string;
             readonly boardgame_count: number;
         };
+        EgoGraph: {
+            center: string;
+            nodes: components["schemas"]["GraphNode"][];
+            edges: components["schemas"]["GraphEdge"][];
+            meta: unknown;
+        };
         FamilyDetail: {
             readonly id: number;
             name: string;
@@ -400,6 +485,14 @@ export interface components {
             type?: string;
             readonly boardgame_count: number;
         };
+        GameStat: {
+            bgg_id: number;
+            name: string;
+            bgg_rank: number | null;
+            /** Format: double */
+            bgg_average_rating: number | null;
+            year_published: number | null;
+        };
         GraphDetail: {
             graph_type: string;
             /** Format: date-time */
@@ -409,6 +502,34 @@ export interface components {
             nodes: unknown;
             edges: unknown;
             meta?: unknown;
+        };
+        GraphEdge: {
+            source: string;
+            target: string;
+            weight: number;
+            /** Format: double */
+            lift?: number | null;
+        };
+        GraphNode: {
+            id: string;
+            label: string;
+            bgg_id?: number | null;
+            community?: number | null;
+            degree?: number;
+            weighted_degree?: number;
+            is_bridge?: boolean;
+            game_count?: number | null;
+            /** Format: double */
+            avg_rating?: number | null;
+            /** Format: double */
+            avg_rank?: number | null;
+        };
+        GraphPath: {
+            graph_type: string;
+            source: string;
+            target: string;
+            distance: number;
+            path: components["schemas"]["GraphNode"][];
         };
         GraphSummary: {
             graph_type: string;
@@ -744,6 +865,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphDetail"];
+                };
+            };
+        };
+    };
+    graphs_communities_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                community_id: number;
+                graph_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDetail"];
+                };
+            };
+        };
+    };
+    graphs_ego_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                graph_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EgoGraph"];
+                };
+            };
+        };
+    };
+    graphs_path_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                graph_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphPath"];
                 };
             };
         };

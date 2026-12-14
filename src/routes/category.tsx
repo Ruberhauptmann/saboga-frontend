@@ -3,6 +3,7 @@ import {
   Link,
   useLoaderData,
 } from "react-router-dom";
+import EntityNetwork from "../components/entityNetwork";
 
 type Category = components["schemas"]["CategoryDetail"];
 
@@ -10,7 +11,7 @@ function Category() {
   const category = useLoaderData() as Category;
 
   return (
-    <div>
+    <div className="space-y-6">
       <title>{category.name}</title>
 
       <h1 className="text-3xl">
@@ -21,6 +22,8 @@ function Category() {
       {category.boardgames!.map((game) => (
           <Link to={`/boardgame/${game.bgg_id}`}><h1 className="text-3xl">{game.name}</h1></Link>
       ))}
+
+      <EntityNetwork graphType="category" bggId={category.bgg_id} />
     </div>
   );
 }

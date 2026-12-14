@@ -1,7 +1,24 @@
 import { Link, useLoaderData, useNavigation } from "react-router-dom";
 import GraphView, { type GraphSnapshot } from "../components/graphView";
+import PathFinder from "../components/pathFinder";
 
-const GRAPH_TYPES = ["mechanic", "category", "designer", "family"] as const;
+const GRAPH_TYPES = [
+  "mechanic",
+  "category",
+  "designer",
+  "family",
+  "designer_style",
+  "category_mechanic",
+] as const;
+
+const TYPE_LABELS: Record<string, string> = {
+  mechanic: "Mechanics",
+  category: "Categories",
+  designer: "Designers",
+  family: "Families",
+  designer_style: "Designer styles",
+  category_mechanic: "Category ↔ mechanics",
+};
 
 function Graph() {
   const navigation = useNavigation();
@@ -20,7 +37,9 @@ function Graph() {
       <title>{`${snapshot.graph_type} graph`}</title>
 
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl capitalize">{snapshot.graph_type} graph</h1>
+        <h1 className="text-2xl">
+          {TYPE_LABELS[snapshot.graph_type] ?? snapshot.graph_type} graph
+        </h1>
         <div className="join ml-2">
           {GRAPH_TYPES.map((type) => (
             <Link
@@ -30,7 +49,7 @@ function Graph() {
                 type === snapshot.graph_type ? "btn-primary" : "btn-outline"
               }`}
             >
-              {type}
+              {TYPE_LABELS[type]}
             </Link>
           ))}
         </div>
@@ -63,10 +82,11 @@ function Graph() {
 
       <GraphView snapshot={snapshot} />
 
-      <p className="text-xs opacity-60">
-        Gold nodes are hubs (most connected), black nodes connect otherwise
-        separate clusters (bridges), other colors are communities. Click a node
-        to open its page.
+      <p className="text-xs opacity-60">        Gold nodes are hubs (most connected), black nodes connect otherwise
+        separate clusters (bridges), other colors are communities. Edges are
+        drawn between entities sharing games; use the controls above to hide
+        weak edges or show them only while hovering. Click a node to open its
+        page.
       </p>
 
       <div className="grid md:grid-cols-2 gap-4">
@@ -126,6 +146,16 @@ function Graph() {
           </div>
         )}
       </div>
+
+      {/* The path endpoint only supports the plain projections. */}
+      {(["mechanic", "category", "designer", "family"] as const).includes(
+        snapshot.graph_type as "mechanic" | "category" | "designer" | "family",
+      ) && (
+        <PathFinder
+          graphType={snapshot.graph_type}
+          entityLabel={TYPE_LABELS[snapshot.graph_type] ?? snapshot.graph_type}
+        />
+      )}
     </div>
   );
 }
