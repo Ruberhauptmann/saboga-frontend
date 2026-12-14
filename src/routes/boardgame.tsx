@@ -1,6 +1,9 @@
 import type { components } from "../apischema";
 import { Link, useLoaderData, useNavigation } from "react-router-dom";
 import imageResolver from "../functions/imageResolver.tsx";
+import RankTrendChart, {
+  type RankTrendPoint,
+} from "../components/rankTrendChart.tsx";
 
 type BoardgameDetail = components["schemas"]["BoardgameDetail"];
 
@@ -71,6 +74,8 @@ function Boardgame() {
               {boardgame.minplaytime} - {boardgame.maxplaytime} min
             </p>
           </div>
+
+          <RankTrendChart trend={boardgame.rank_trend as RankTrendPoint[]} />
 
           <article className="prose whitespace-pre-wrap">
             <p>{boardgame.description}</p>

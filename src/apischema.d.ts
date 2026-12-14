@@ -36,6 +36,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/boardgames/{bgg_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The rank/rating time series of one game, oldest first. */
+        get: operations["boardgames_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/boardgames/import/": {
         parameters: {
             query?: never;
@@ -61,6 +78,29 @@ export interface paths {
          *     ``include_unranked=true``.
          */
         post: operations["import_bgg_ranks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boardgames/movers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Biggest rank gainers and losers between two snapshot dates.
+         *
+         *     Compares each game's latest snapshot against the newest snapshot
+         *     that is at least ``window`` days older. Games must have a rank on
+         *     both dates to be considered.
+         */
+        get: operations["boardgames_movers_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -394,6 +434,10 @@ export interface components {
             playingtime?: number | null;
             minplaytime?: number | null;
             maxplaytime?: number | null;
+            /** @description The last 30 rank/rating snapshots, oldest first (sparkline data). */
+            readonly rank_trend: {
+                [key: string]: unknown;
+            }[];
         };
         BoardgameList: {
             readonly id: number;
@@ -563,11 +607,46 @@ export interface components {
             type?: string;
             readonly boardgame_count: number;
         };
+        Mover: {
+            bgg_id: number;
+            name: string;
+            /** Format: uri */
+            thumbnail?: string;
+            bgg_rank: number | null;
+            previous_rank: number | null;
+            rank_change: number;
+            /** Format: double */
+            bgg_average_rating: number | null;
+            /** Format: double */
+            previous_rating: number | null;
+            /** Format: double */
+            readonly rating_change: number | null;
+        };
+        MoversResponse: {
+            window_days: number;
+            /** Format: date */
+            latest_date: string | null;
+            /** Format: date */
+            baseline_date: string | null;
+            gainers: components["schemas"]["Mover"][];
+            losers: components["schemas"]["Mover"][];
+        };
         PaginatedBoardgameListList: components["schemas"]["BoardgameList"][];
         PaginatedCategoryListList: components["schemas"]["CategoryList"][];
         PaginatedDesignerListList: components["schemas"]["DesignerList"][];
         PaginatedFamilyListList: components["schemas"]["FamilyList"][];
         PaginatedMechanicListList: components["schemas"]["MechanicList"][];
+        PaginatedRankSnapshotList: components["schemas"]["RankSnapshot"][];
+        RankSnapshot: {
+            /** Format: date */
+            date: string;
+            bgg_rank?: number | null;
+            /** Format: double */
+            bgg_average_rating?: number | null;
+            /** Format: double */
+            bgg_geek_rating?: number | null;
+            usersrated?: number | null;
+        };
         Rankings: {
             /** Format: double */
             avg_ranked_rating: number | null;
@@ -655,6 +734,30 @@ export interface operations {
             };
         };
     };
+    boardgames_history_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                bgg_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRankSnapshotList"];
+                };
+            };
+        };
+    };
     import_bgg_ranks: {
         parameters: {
             query?: never;
@@ -677,6 +780,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportSummary"];
+                };
+            };
+        };
+    };
+    boardgames_movers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoversResponse"];
                 };
             };
         };
