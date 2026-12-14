@@ -35,6 +35,7 @@ import BrowseCategories from "./routes/browseCategories.tsx";
 import BrowseMechanics from "./routes/browseMechanics.tsx";
 import Graph from "./routes/graph.tsx";
 import Graphs from "./routes/graphs.tsx";
+import ImportBggRanks from "./routes/importBggRanks.tsx";
 
 const router = createBrowserRouter([
   {
@@ -118,6 +119,10 @@ const router = createBrowserRouter([
         path: "/graphs/:graphType",
         element: <Graph />,
         loader: graphLoader,
+      },
+      {
+        path: "/import",
+        element: <ImportBggRanks />,
       },
       {
         path: "/search",

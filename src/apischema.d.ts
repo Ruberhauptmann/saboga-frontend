@@ -36,6 +36,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/boardgames/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Upload the BoardGameGeek ranks data dump as a zip archive.
+         *
+         *     Parses ``boardgames_ranks.csv`` and upserts bgg_id, name, rank,
+         *     geek rating, average rating and year for every game. The XML API
+         *     scraper can then fill in the remaining fields, and ``build_graphs``
+         *     can run on the refreshed catalog.
+         *
+         *     The endpoint is unauthenticated; instead of a token it strictly
+         *     validates the upload: it must be a zip containing a
+         *     ``boardgames_ranks*.csv`` with the expected columns, at least 100
+         *     usable rows and a low malformed-row ratio, and it is imported in a
+         *     single transaction. Unranked games (rank 0) are skipped unless
+         *     ``include_unranked=true``.
+         */
+        post: operations["import_bgg_ranks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/boardgames/top/": {
         parameters: {
             query?: never;
@@ -147,6 +178,45 @@ export interface paths {
         };
         /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["families_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/graphs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Available stored graphs with their latest snapshot metadata. */
+        get: operations["graphs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/graphs/{graph_type}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Latest snapshot of one co-occurrence graph.
+         *
+         *     Nodes carry their community id, degree and bridge flag; ``meta``
+         *     contains the detected communities, hubs, modularity and density.
+         */
+        get: operations["graphs_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -330,6 +400,33 @@ export interface components {
             type?: string;
             readonly boardgame_count: number;
         };
+        GraphDetail: {
+            graph_type: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            nodes: unknown;
+            edges: unknown;
+            meta?: unknown;
+        };
+        GraphSummary: {
+            graph_type: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            meta?: unknown;
+        };
+        ImportSummary: {
+            csv_file: string;
+            total_rows: number;
+            created: number;
+            updated: number;
+            skipped_unranked: number;
+            skipped_malformed: number;
+            duplicate_rows: number;
+        };
         MechanicDetail: {
             readonly id: number;
             name: string;
@@ -433,6 +530,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardgameDetail"];
+                };
+            };
+        };
+    };
+    import_bgg_ranks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSummary"];
                 };
             };
         };
@@ -581,6 +704,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyDetail"];
+                };
+            };
+        };
+    };
+    graphs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphSummary"][];
+                };
+            };
+        };
+    };
+    graphs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                graph_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphDetail"];
                 };
             };
         };

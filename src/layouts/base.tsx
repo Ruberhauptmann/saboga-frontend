@@ -28,6 +28,10 @@ const navElements: NavItem[] = [
     label: "Graphs",
     to: "/graphs",
   },
+  {
+    label: "Import",
+    to: "/import",
+  },
 ];
 
 // --- helper to fetch search results through your apiService ---
