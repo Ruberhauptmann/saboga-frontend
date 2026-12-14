@@ -115,6 +115,23 @@ export const topBoardgamesLoader = async () =>
 
 export const statsLoader = async () => (await fetchFromApi("/stats")).data;
 
+export const graphsListLoader = async () =>
+  (await fetchFromApi("/graphs")).data;
+
+export const graphLoader = async ({
+  params,
+}: {
+  params: Params<"graphType">;
+}) => {
+  const { data } = await fetchFromApi("/graphs/{graph_type}", {
+    params: {
+      path: { graph_type: params.graphType! },
+      query: { with_edges: "true" },
+    },
+  });
+  return data;
+};
+
 export const search = async ({ request }: { request: Request }) => {
   const url = new URL(request.url);
   const queryParams = {

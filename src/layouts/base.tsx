@@ -24,6 +24,10 @@ const navElements: NavItem[] = [
       { label: "Mechanics", to: "/browse/mechanics" },
     ],
   },
+  {
+    label: "Graphs",
+    to: "/graphs",
+  },
 ];
 
 // --- helper to fetch search results through your apiService ---
