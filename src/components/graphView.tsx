@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Graph from "graphology";
 import forceAtlas2 from "graphology-layout-forceatlas2";
@@ -22,6 +22,7 @@ export type GraphNode = {
   is_bridge: boolean;
   game_count?: number;
   avg_rating?: number | null;
+  avg_rank?: number | null;
 };
 
 export type GraphEdge = {
@@ -69,6 +70,7 @@ const COMMUNITY_COLORS = [
 ];
 
 const BRIDGE_COLOR = "#111111";
+const HUB_COLOR = "#f0b400";
 
 const communityColor = (community: number | null): string =>
   community == null
@@ -147,7 +149,13 @@ function LoadGraph({ snapshot }: { snapshot: GraphSnapshot }) {
   return null;
 }
 
-function HoverHighlight({ hover }: { hover: React.RefObject<HoverState> }) {
+function HoverHighlight({
+  hover,
+  onHoverChange,
+}: {
+  hover: React.RefObject<HoverState>;
+  onHoverChange: (nodeId: string | null) => void;
+}) {
   const sigma = useSigma();
   const registerEvents = useRegisterEvents();
   const graph = sigma.getGraph();
@@ -157,33 +165,106 @@ function HoverHighlight({ hover }: { hover: React.RefObject<HoverState> }) {
       enterNode: ({ node }) => {
         hover.current = { node, neighbors: new Set(graph.neighbors(node)) };
         sigma.getContainer().style.cursor = "pointer";
+        onHoverChange(node);
         sigma.refresh();
       },
       leaveNode: () => {
         hover.current = { node: null, neighbors: null };
         sigma.getContainer().style.cursor = "default";
+        onHoverChange(null);
         sigma.refresh();
       },
     });
-  }, [registerEvents, graph, sigma, hover]);
+  }, [registerEvents, graph, sigma, hover, onHoverChange]);
 
   return null;
 }
 
-export default function GraphView({ snapshot }: { snapshot: GraphSnapshot }) {
-  const hover = useRef<HoverState>({ node: null, neighbors: null });
+function HoverCard({
+  snapshot,
+  nodeId,
+  hubIds,
+}: {
+  snapshot: GraphSnapshot;
+  nodeId: string;
+  hubIds: Set<string>;
+}) {
+  const node = snapshot.nodes.find((entry) => entry.id === nodeId);
+  if (!node) return null;
+
+  // Strongest co-occurrences of the hovered node, using the edge weights.
+  const connections = snapshot.edges
+    .filter((edge) => edge.source === nodeId || edge.target === nodeId)
+    .map((edge) => ({
+      weight: edge.weight,
+      other:
+        edge.source === nodeId
+          ? edge.target
+          : edge.source,
+    }))
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 5);
+  const labels = new Map(snapshot.nodes.map((entry) => [entry.id, entry.label]));
 
   return (
-    <div className="h-[32rem] w-full rounded-md overflow-hidden border border-base-300">
+    <div className="absolute top-2 left-2 z-10 pointer-events-none bg-base-100/95 rounded-md shadow p-3 text-xs space-y-1 max-w-64">
+      <p className="font-semibold text-sm">
+        {node.label}
+        {hubIds.has(node.id) && (
+          <span className="badge badge-warning badge-xs ml-1">hub</span>
+        )}
+        {node.is_bridge && (
+          <span className="badge badge-neutral badge-xs ml-1">bridge</span>
+        )}
+      </p>
+      <p>
+        Community {node.community ?? "—"} · {node.degree} neighbours · weight{" "}
+        {node.weighted_degree}
+      </p>
+      {node.game_count != null && <p>{node.game_count} games in catalog</p>}
+      {node.avg_rating != null && (
+        <p>Avg rating {node.avg_rating.toFixed(2)}</p>
+      )}
+      {node.avg_rank != null && <p>Avg rank {node.avg_rank.toFixed(1)}</p>}
+      {connections.length > 0 && (
+        <div className="pt-1 border-t border-base-300">
+          <p className="opacity-70">Most shared games:</p>
+          {connections.map((connection) => (
+            <p key={connection.other}>
+              {connection.weight}× {labels.get(connection.other)}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function GraphView({ snapshot }: { snapshot: GraphSnapshot }) {
+  const hover = useRef<HoverState>({ node: null, neighbors: null });
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const hubIds = useMemo(
+    () => new Set(snapshot.meta?.hubs.map((hub) => hub.node_id) ?? []),
+    [snapshot],
+  );
+
+  return (
+    <div className="relative h-[32rem] w-full rounded-md overflow-hidden border border-base-300">
+      {hoveredNode && (
+        <HoverCard snapshot={snapshot} nodeId={hoveredNode} hubIds={hubIds} />
+      )}
       <SigmaContainer
         style={{ height: "100%", width: "100%" }}
         options={{
           settings: { minCameraRatio: 0.05, maxCameraRatio: 20 },
           nodeReducer: (node, _data, attrs) => {
             const hovered = hover.current;
-            const baseColor = attrs.isBridge
-              ? BRIDGE_COLOR
-              : communityColor(attrs.community ?? null);
+            // Hubs override their community color so they stand out.
+            const baseColor = hubIds.has(node)
+              ? HUB_COLOR
+              : attrs.isBridge
+                ? BRIDGE_COLOR
+                : communityColor(attrs.community ?? null);
 
             if (!hovered.node) return { color: baseColor };
             if (node === hovered.node || hovered.neighbors?.has(node)) {
@@ -206,7 +287,7 @@ export default function GraphView({ snapshot }: { snapshot: GraphSnapshot }) {
         }}
       >
         <LoadGraph snapshot={snapshot} />
-        <HoverHighlight hover={hover} />
+        <HoverHighlight hover={hover} onHoverChange={setHoveredNode} />
       </SigmaContainer>
     </div>
   );

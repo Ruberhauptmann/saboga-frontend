@@ -64,7 +64,8 @@ function Graph() {
       <GraphView snapshot={snapshot} />
 
       <p className="text-xs opacity-60">
-        Black nodes connect otherwise separate clusters (bridges). Click a node
+        Gold nodes are hubs (most connected), black nodes connect otherwise
+        separate clusters (bridges), other colors are communities. Click a node
         to open its page.
       </p>
 
@@ -78,14 +79,7 @@ function Graph() {
                   <span className="truncate">
                     <span
                       className="inline-block w-2 h-2 rounded-full mr-1 align-middle"
-                      style={{
-                        backgroundColor:
-                          hub.community != null
-                            ? ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3"][
-                                hub.community % 4
-                              ]
-                            : "#999",
-                      }}
+                      style={{ backgroundColor: "#f0b400" }}
                     />
                     <Link
                       to={`/${snapshot.graph_type}/${hub.node_id.split("-")[1]!}`}
