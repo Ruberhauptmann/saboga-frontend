@@ -18,7 +18,8 @@ import {
   mechanicLoader,
   mechanicsListLoader,
   search,
-  trendingAndDecliningGamesLoader,
+  statsLoader,
+  topBoardgamesLoader,
 } from "./functions/apiService.tsx";
 import SearchResults from "./routes/searchResults.tsx";
 import Designer from "./routes/designer.tsx";
@@ -44,7 +45,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
-        loader: trendingAndDecliningGamesLoader,
+        loader: async () => ({
+          top: await topBoardgamesLoader(),
+          stats: await statsLoader(),
+        }),
       },
       {
         path: "/browse/boardgame/",

@@ -24,16 +24,6 @@ const navElements: NavItem[] = [
       { label: "Mechanics", to: "/browse/mechanics" },
     ],
   },
-  {
-    label: "Networks",
-    submenu: [
-      { label: "Boardgames", to: "/network/boardgames" },
-      { label: "Categories", to: "/network/categories" },
-      { label: "Designers", to: "/network/designers" },
-      { label: "Families", to: "/network/families" },
-      { label: "Mechanics", to: "/network/mechanics" },
-    ],
-  },
 ];
 
 // --- helper to fetch search results through your apiService ---

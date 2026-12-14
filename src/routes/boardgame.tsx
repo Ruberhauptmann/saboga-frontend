@@ -1,65 +1,12 @@
 import type { components } from "../apischema";
-import {
-  Link,
-  useLoaderData,
-  useNavigation,
-  useSearchParams,
-} from "react-router-dom";
-import BoardgameStatistics from "../components/boardgameStatistics";
+import { Link, useLoaderData, useNavigation } from "react-router-dom";
 import imageResolver from "../functions/imageResolver.tsx";
-import { useState } from "react";
-import Datepicker, { DateRangeType } from "react-tailwindcss-datepicker";
-import { format } from "date-fns";
 
-type BoardgameWithHistoricalData =
-  components["schemas"]["BoardgameDetail"];
+type BoardgameDetail = components["schemas"]["BoardgameDetail"];
 
 function Boardgame() {
-  const boardgame = useLoaderData() as BoardgameWithHistoricalData;
-  const [searchParams, setSearchParams] = useSearchParams();
+  const boardgame = useLoaderData() as BoardgameDetail;
   const navigation = useNavigation();
-
-  const [mode, setMode] = useState("auto");
-
-  const urlStartDate = searchParams.get("start_date");
-  const LAST_MONTH = new Date();
-  LAST_MONTH.setMonth(LAST_MONTH.getMonth() - 1);
-  const initialDate = urlStartDate ? new Date(urlStartDate) : LAST_MONTH;
-  const [value, setValue] = useState<DateRangeType>({
-    startDate: initialDate,
-    endDate: new Date(),
-  });
-
-  const handleModeChange = (event: { target: { value: string } }) => {
-    setMode(event.target.value);
-    const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set("mode", event.target.value);
-    setSearchParams(newSearchParams, { preventScrollReset: true });
-  };
-
-  const handleDateChange = (newValue: DateRangeType | null) => {
-    if (!newValue || !newValue.startDate || !newValue.endDate) return;
-
-    setValue(newValue);
-
-    const formattedEndDate = format(newValue.endDate, "yyyy-MM-dd");
-    const formattedStartDate = format(newValue.startDate, "yyyy-MM-dd");
-
-    // If searchParams already contains the same date, don't update it
-    if (searchParams.get("end_date") === formattedEndDate) return;
-    if (searchParams.get("start_date") === formattedStartDate) return;
-
-    const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set("end_date", formattedEndDate);
-    newSearchParams.set("start_date", formattedStartDate);
-    setSearchParams(newSearchParams, { preventScrollReset: true });
-  };
-
-  const [loadPrediction, setLoadPrediction] = useState(false);
-
-  const handleLoadPrediction = () => {
-    setLoadPrediction((prev) => !prev);
-  };
 
   if (navigation.state === "loading") {
     return (
@@ -75,49 +22,8 @@ function Boardgame() {
         <div className="md:basis-1/3 md:w-1/2 lg:w-1/3 flex-grow max-w-full flex-shrink-0">
           <img
             className="max-w-64 pl-4 object-contain mx-auto"
-            src={imageResolver(boardgame.image_url)}
+            src={imageResolver(boardgame.image)}
             alt="Boardgame cover"
-          />
-
-          <div className="container bg-base-200 my-4 p-4 rounded-md">
-            <div className="flex">
-              <select
-                className="select w-1/3"
-                value={mode}
-                onChange={handleModeChange}
-              >
-                <option value="auto">Auto</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="yearly">Yearly</option>
-              </select>
-
-              <Datepicker
-                asSingle={false}
-                useRange={true}
-                maxDate={new Date()}
-                startFrom={LAST_MONTH}
-                primaryColor={"blue"}
-                value={value}
-                onChange={handleDateChange}
-                showShortcuts={true}
-                inputClassName="input w-full"
-              />
-            </div>
-
-            <button
-              className="btn btn-primary my-2"
-              onClick={handleLoadPrediction}
-            >
-              Predict
-            </button>
-          </div>
-
-          <BoardgameStatistics
-            boardgame={boardgame}
-            loadPrediction={loadPrediction}
-            start_date={searchParams.get("start_date") ?? undefined}
-            end_date={searchParams.get("end_date") ?? undefined}
           />
         </div>
 

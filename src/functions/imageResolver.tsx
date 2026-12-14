@@ -3,8 +3,8 @@ import { apiBaseUrl } from "./apiBaseService.tsx";
 
 const defaultImage = "/img/placeholder.jpg";
 
-const getImageUrl = (imageurl: string | null | undefined) => {
-  return imageurl ? `${apiBaseUrl}${imageurl}` : `${apiBaseUrl}${defaultImage}`;
+const getImageUrl = (image: string | null | undefined) => {
+  return image ? `${image}` : `${apiBaseUrl}${defaultImage}`;
 };
 
 export default getImageUrl;

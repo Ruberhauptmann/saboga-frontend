@@ -2,53 +2,9 @@ import type { components } from "../apischema.d.ts";
 import { Link } from "react-router-dom";
 import imageResolver from "../functions/imageResolver.tsx";
 
-type BoardgameInList = components["schemas"]["BoardgameRankHistory"];
+type BoardgameInList = components["schemas"]["BoardgameList"];
 
 function BoardgameRow({ boardgame }: { boardgame: BoardgameInList }) {
-  const rankChange = boardgame.bgg_rank_change ?? 0;
-  const geekChange = boardgame.bgg_geek_rating_change ?? 0;
-  const avgChange = boardgame.bgg_average_rating_change ?? 0;
-
-  let bgg_rank_change = <span></span>;
-  if (Number(rankChange) != 0) {
-    bgg_rank_change = (
-      <span>
-        (
-        <span className={rankChange < 0 ? "text-error" : "text-success"}>
-          {rankChange < 0 ? "" : "+"}
-          {rankChange}
-        </span>
-        )
-      </span>
-    );
-  }
-  let bgg_geek_rating_change = <span></span>;
-  if (Number(geekChange.toFixed(3)) != 0) {
-    bgg_geek_rating_change = (
-      <span>
-        (
-        <span className={geekChange < 0 ? "text-error" : "text-success"}>
-          {geekChange < 0 ? "" : "+"}
-          {geekChange.toFixed(3)}
-        </span>
-        )
-      </span>
-    );
-  }
-  let bgg_average_rating_change = <span></span>;
-  if (Number(avgChange.toFixed(2)) != 0) {
-    bgg_average_rating_change = (
-      <span>
-        (
-        <span className={avgChange < 0 ? "text-error" : "text-success"}>
-          {avgChange < 0 ? "" : "+"}
-          {avgChange.toFixed(2)}
-        </span>
-        )
-      </span>
-    );
-  }
-
   return (
     <tr key={boardgame.bgg_id}>
       <td className="max-w-8">
@@ -71,9 +27,7 @@ function BoardgameRow({ boardgame }: { boardgame: BoardgameInList }) {
           </svg>
         </a>
       </td>
-      <td className="max-w-18 text-center">
-        {boardgame.bgg_rank} {bgg_rank_change}
-      </td>
+      <td className="max-w-18 text-center">{boardgame.bgg_rank}</td>
       <td>
         <div className="flex justify-center">
           <Link
@@ -84,7 +38,7 @@ function BoardgameRow({ boardgame }: { boardgame: BoardgameInList }) {
               <div className="mask mask-squircle">
                 <img
                   className="object-cover"
-                  src={imageResolver(boardgame.thumbnail_url)}
+                  src={imageResolver(boardgame.thumbnail)}
                   alt="Boardgame cover"
                 />
               </div>
@@ -99,10 +53,9 @@ function BoardgameRow({ boardgame }: { boardgame: BoardgameInList }) {
       </td>
       <td className="text-center">
         {boardgame.bgg_geek_rating?.toFixed(3).toString()}{" "}
-        {bgg_geek_rating_change}
       </td>
       <td className="text-center">
-        {boardgame.bgg_average_rating?.toFixed(2)} {bgg_average_rating_change}
+        {boardgame.bgg_average_rating?.toFixed(2)}
       </td>
     </tr>
   );
