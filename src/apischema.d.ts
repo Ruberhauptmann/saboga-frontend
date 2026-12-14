@@ -36,62 +36,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/boardgames/{bgg_id}/forecast/": {
+    "/boardgames/import/": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["boardgames_forecast_retrieve"];
+        get?: never;
         put?: never;
-        post?: never;
+        /**
+         * @description Upload the BoardGameGeek ranks data dump as a zip archive.
+         *
+         *     Parses ``boardgames_ranks.csv`` and upserts bgg_id, name, rank,
+         *     geek rating, average rating and year for every game. The XML API
+         *     scraper can then fill in the remaining fields, and ``build_graphs``
+         *     can run on the refreshed catalog.
+         *
+         *     The endpoint is unauthenticated; instead of a token it strictly
+         *     validates the upload: it must be a zip containing a
+         *     ``boardgames_ranks*.csv`` with the expected columns, at least 100
+         *     usable rows and a low malformed-row ratio, and it is imported in a
+         *     single transaction. Unranked games (rank 0) are skipped unless
+         *     ``include_unranked=true``.
+         */
+        post: operations["import_bgg_ranks"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/boardgames/declining/": {
+    "/boardgames/top/": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["boardgames_declining_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/boardgames/rank-history/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["boardgames_rank_history_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/boardgames/trending/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["boardgames_trending_retrieve"];
+        /** @description Highest-ranked games, optionally narrowed by the same filters. */
+        get: operations["boardgames_top_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -107,6 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["categories_list"];
         put?: never;
         post?: never;
@@ -123,6 +108,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["categories_retrieve"];
         put?: never;
         post?: never;
@@ -139,6 +125,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["designers_list"];
         put?: never;
         post?: never;
@@ -155,6 +142,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["designers_retrieve"];
         put?: never;
         post?: never;
@@ -171,6 +159,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["families_list"];
         put?: never;
         post?: never;
@@ -187,6 +176,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["families_retrieve"];
         put?: never;
         post?: never;
@@ -203,20 +193,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * @description Custom endpoints for graph data.
-         *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
-         */
+        /** @description Available stored graphs with their latest snapshot metadata. */
         get: operations["graphs_list"];
         put?: never;
         post?: never;
@@ -226,7 +203,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/graphs/all/": {
+    "/graphs/{graph_type}/": {
         parameters: {
             query?: never;
             header?: never;
@@ -234,170 +211,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description Custom endpoints for graph data.
+         * @description Latest snapshot of one co-occurrence graph.
          *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
+         *     Nodes carry their community id, degree and bridge flag; ``meta``
+         *     contains the detected communities, hubs, modularity and density.
          */
-        get: operations["graphs_all_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/graphs/build-all/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * @description Custom endpoints for graph data.
-         *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
-         */
-        post: operations["graphs_build_all_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/graphs/heterogeneous/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * @description Custom endpoints for graph data.
-         *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
-         */
-        get: operations["graphs_heterogeneous_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/graphs/heterogeneous/build/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * @description Custom endpoints for graph data.
-         *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
-         */
-        post: operations["graphs_heterogeneous_build_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/graphs/list-available/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * @description Custom endpoints for graph data.
-         *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
-         */
-        get: operations["graphs_list_available_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/graphs/projected/{graph_type}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * @description Custom endpoints for graph data.
-         *
-         *     All actions are registered under the `/graphs/` prefix.
-         *
-         *     A serializer_class is provided so that DRF's Schema generator
-         *     includes the viewset in the generated OpenAPI document.  Individual
-         *     actions override it when they return a more specific structure.
-         *
-         *     We also implement a minimal ``list`` method so that the DRF
-         *     ``DefaultRouter`` will include ``/graphs/`` in the API root view.
-         *     Without a list or retrieve method the router considers the viewset
-         *     to have no top-level link and omits it from the index page.
-         */
-        get: operations["graphs_projected_retrieve"];
+        get: operations["graphs_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -413,6 +232,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["mechanics_list"];
         put?: never;
         post?: never;
@@ -429,6 +249,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Shared list/retrieve behaviour for Category, Designer, Family, Mechanic. */
         get: operations["mechanics_retrieve"];
         put?: never;
         post?: never;
@@ -445,7 +266,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["search_retrieve"];
+        /**
+         * @description Global search across boardgames and all taxonomies.
+         *
+         *     Starts-with matches rank ahead of substring matches.
+         */
+        get: operations["search_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Aggregates over the whole catalog: totals, top taxonomies, per-decade. */
+        get: operations["stats_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -458,28 +301,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AllGraphs: {
-            heterogeneous: components["schemas"]["BaseGraph"];
-            projected: {
-                [key: string]: components["schemas"]["BaseGraph"];
-            };
-        };
-        AvailableGraph: {
-            type: string;
-            description: string;
-        };
-        AvailableGraphsResponse: {
-            available_graphs: components["schemas"]["AvailableGraph"][];
-        };
-        /** @description Generic schema for a graph dictionary returned from the service. */
-        BaseGraph: {
-            nodes: {
-                [key: string]: unknown;
-            }[];
-            edges: {
-                [key: string]: unknown;
-            }[];
-        };
         BoardgameDetail: {
             readonly id: number;
             bgg_id: number;
@@ -489,26 +310,21 @@ export interface components {
             bgg_geek_rating?: number | null;
             /** Format: double */
             bgg_average_rating?: number | null;
-            /** Format: double */
-            bgg_rank_trend?: number | null;
-            /** Format: double */
-            mean_trend?: number | null;
             readonly categories: components["schemas"]["CategoryList"][];
             readonly designers: components["schemas"]["DesignerList"][];
             readonly families: components["schemas"]["FamilyList"][];
             readonly mechanics: components["schemas"]["MechanicList"][];
             /** Format: uri */
-            thumbnail_url?: string;
+            thumbnail?: string | null;
             year_published?: number | null;
             description?: string;
             /** Format: uri */
-            image_url?: string;
+            image?: string | null;
             minplayers?: number | null;
             maxplayers?: number | null;
             playingtime?: number | null;
             minplaytime?: number | null;
             maxplaytime?: number | null;
-            readonly bgg_rank_history: components["schemas"]["RankHistory"][];
         };
         BoardgameList: {
             readonly id: number;
@@ -519,52 +335,13 @@ export interface components {
             bgg_geek_rating?: number | null;
             /** Format: double */
             bgg_average_rating?: number | null;
-            /** Format: double */
-            bgg_rank_trend?: number | null;
-            /** Format: double */
-            mean_trend?: number | null;
             readonly categories: components["schemas"]["CategoryList"][];
             readonly designers: components["schemas"]["DesignerList"][];
             readonly families: components["schemas"]["FamilyList"][];
             readonly mechanics: components["schemas"]["MechanicList"][];
             /** Format: uri */
-            thumbnail_url?: string;
+            thumbnail?: string | null;
             year_published?: number | null;
-        };
-        /**
-         * @description Inherits from the List serializer but adds the annotated
-         *     historical and difference fields.
-         */
-        BoardgameRankHistory: {
-            readonly id: number;
-            bgg_id: number;
-            bgg_rank?: number | null;
-            name?: string;
-            /** Format: double */
-            bgg_geek_rating?: number | null;
-            /** Format: double */
-            bgg_average_rating?: number | null;
-            /** Format: double */
-            bgg_rank_trend?: number | null;
-            /** Format: double */
-            mean_trend?: number | null;
-            readonly categories: components["schemas"]["CategoryList"][];
-            readonly designers: components["schemas"]["DesignerList"][];
-            readonly families: components["schemas"]["FamilyList"][];
-            readonly mechanics: components["schemas"]["MechanicList"][];
-            /** Format: uri */
-            thumbnail_url?: string;
-            year_published?: number | null;
-            readonly past_rank: number;
-            /** Format: double */
-            readonly past_geek_rating: number;
-            /** Format: double */
-            readonly past_avg_rating: number;
-            readonly bgg_rank_change: number;
-            /** Format: double */
-            readonly bgg_geek_rating_change: number;
-            /** Format: double */
-            readonly bgg_average_rating_change: number;
         };
         BoardgameSimple: {
             readonly id: number;
@@ -572,23 +349,12 @@ export interface components {
             bgg_id: number;
             bgg_rank?: number | null;
         };
-        BuildAllGraphsResult: {
-            status: string;
-            graphs_built: {
-                [key: string]: unknown;
-            };
-        };
-        BuildGraphResult: {
-            status: string;
-            graph_statistics: {
-                [key: string]: unknown;
-            };
-        };
         CategoryDetail: {
             readonly id: number;
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
             readonly boardgames: components["schemas"]["BoardgameSimple"][];
         };
         CategoryList: {
@@ -596,12 +362,20 @@ export interface components {
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
+        };
+        DecadeStat: {
+            decade: number;
+            game_count: number;
+            /** Format: double */
+            avg_rating: number | null;
         };
         DesignerDetail: {
             readonly id: number;
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
             readonly boardgames: components["schemas"]["BoardgameSimple"][];
         };
         DesignerList: {
@@ -609,12 +383,14 @@ export interface components {
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
         };
         FamilyDetail: {
             readonly id: number;
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
             readonly boardgames: components["schemas"]["BoardgameSimple"][];
         };
         FamilyList: {
@@ -622,12 +398,41 @@ export interface components {
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
+        };
+        GraphDetail: {
+            graph_type: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            nodes: unknown;
+            edges: unknown;
+            meta?: unknown;
+        };
+        GraphSummary: {
+            graph_type: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            meta?: unknown;
+        };
+        ImportSummary: {
+            csv_file: string;
+            total_rows: number;
+            created: number;
+            updated: number;
+            skipped_unranked: number;
+            skipped_malformed: number;
+            duplicate_rows: number;
         };
         MechanicDetail: {
             readonly id: number;
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
             readonly boardgames: components["schemas"]["BoardgameSimple"][];
         };
         MechanicList: {
@@ -635,33 +440,47 @@ export interface components {
             name: string;
             bgg_id: number;
             type?: string;
+            readonly boardgame_count: number;
         };
         PaginatedBoardgameListList: components["schemas"]["BoardgameList"][];
         PaginatedCategoryListList: components["schemas"]["CategoryList"][];
         PaginatedDesignerListList: components["schemas"]["DesignerList"][];
         PaginatedFamilyListList: components["schemas"]["FamilyList"][];
         PaginatedMechanicListList: components["schemas"]["MechanicList"][];
-        Prediction: {
-            /** Format: date-time */
-            date: string;
-            bgg_rank: number;
-            bgg_rank_confidence_interval: number[];
+        Rankings: {
             /** Format: double */
-            bgg_average_rating: number;
-            bgg_average_rating_confidence_interval: number[];
-            /** Format: double */
-            bgg_geek_rating: number;
-            bgg_geek_rating_confidence_interval: number[];
+            avg_ranked_rating: number | null;
+            median_year: number | null;
         };
-        RankHistory: {
-            readonly id: number;
-            /** Format: date */
-            date: string;
-            bgg_rank?: number | null;
+        SearchResult: {
+            type: string;
+            data: unknown;
+        };
+        StatsResponse: {
+            totals: components["schemas"]["Totals"];
+            rankings: components["schemas"]["Rankings"];
+            top_categories: components["schemas"]["TaxonomyStat"][];
+            top_mechanics: components["schemas"]["TaxonomyStat"][];
+            top_designers: components["schemas"]["TaxonomyStat"][];
+            top_families: components["schemas"]["TaxonomyStat"][];
+            games_by_decade: components["schemas"]["DecadeStat"][];
+        };
+        TaxonomyStat: {
+            id: number;
+            bgg_id: number;
+            name: string;
+            game_count: number;
             /** Format: double */
-            bgg_geek_rating?: number | null;
-            /** Format: double */
-            bgg_average_rating?: number | null;
+            avg_rating: number | null;
+        };
+        Totals: {
+            boardgames: number;
+            ranked_boardgames: number;
+            rated_boardgames: number;
+            categories: number;
+            mechanics: number;
+            designers: number;
+            families: number;
         };
     };
     responses: never;
@@ -715,66 +534,33 @@ export interface operations {
             };
         };
     };
-    boardgames_forecast_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bgg_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Prediction"];
-                };
-            };
-        };
-    };
-    boardgames_declining_retrieve: {
+    import_bgg_ranks: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BoardgameList"];
+                    "application/json": components["schemas"]["ImportSummary"];
                 };
             };
         };
     };
-    boardgames_rank_history_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BoardgameRankHistory"];
-                };
-            };
-        };
-    };
-    boardgames_trending_retrieve: {
+    boardgames_top_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -936,119 +722,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BaseGraph"][];
+                    "application/json": components["schemas"]["GraphSummary"][];
                 };
             };
         };
     };
-    graphs_all_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AllGraphs"];
-                };
-            };
-        };
-    };
-    graphs_build_all_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BuildAllGraphsResult"];
-                "application/x-www-form-urlencoded": components["schemas"]["BuildAllGraphsResult"];
-                "multipart/form-data": components["schemas"]["BuildAllGraphsResult"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BuildAllGraphsResult"];
-                };
-            };
-        };
-    };
-    graphs_heterogeneous_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BaseGraph"];
-                };
-            };
-        };
-    };
-    graphs_heterogeneous_build_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BuildGraphResult"];
-                "application/x-www-form-urlencoded": components["schemas"]["BuildGraphResult"];
-                "multipart/form-data": components["schemas"]["BuildGraphResult"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BuildGraphResult"];
-                };
-            };
-        };
-    };
-    graphs_list_available_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AvailableGraphsResponse"];
-                };
-            };
-        };
-    };
-    graphs_projected_retrieve: {
+    graphs_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -1064,7 +743,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BaseGraph"];
+                    "application/json": components["schemas"]["GraphDetail"];
                 };
             };
         };
@@ -1112,7 +791,7 @@ export interface operations {
             };
         };
     };
-    search_retrieve: {
+    search_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -1121,12 +800,32 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No response body */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+        };
+    };
+    stats_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsResponse"];
+                };
             };
         };
     };

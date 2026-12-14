@@ -18,7 +18,10 @@ import {
   mechanicLoader,
   mechanicsListLoader,
   search,
-  trendingAndDecliningGamesLoader,
+  statsLoader,
+  topBoardgamesLoader,
+  graphLoader,
+  graphsListLoader,
 } from "./functions/apiService.tsx";
 import SearchResults from "./routes/searchResults.tsx";
 import Designer from "./routes/designer.tsx";
@@ -30,6 +33,9 @@ import BrowseDesigner from "./routes/browseDesigners.tsx";
 import BrowseFamilies from "./routes/browseFamilies.tsx";
 import BrowseCategories from "./routes/browseCategories.tsx";
 import BrowseMechanics from "./routes/browseMechanics.tsx";
+import Graph from "./routes/graph.tsx";
+import Graphs from "./routes/graphs.tsx";
+import ImportBggRanks from "./routes/importBggRanks.tsx";
 
 const router = createBrowserRouter([
   {
@@ -44,7 +50,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
-        loader: trendingAndDecliningGamesLoader,
+        loader: async () => ({
+          top: await topBoardgamesLoader(),
+          stats: await statsLoader(),
+        }),
       },
       {
         path: "/browse/boardgame/",
@@ -100,6 +109,20 @@ const router = createBrowserRouter([
         path: "/family/:familyId",
         element: <Family />,
         loader: familyLoader,
+      },
+      {
+        path: "/graphs",
+        element: <Graphs />,
+        loader: graphsListLoader,
+      },
+      {
+        path: "/graphs/:graphType",
+        element: <Graph />,
+        loader: graphLoader,
+      },
+      {
+        path: "/import",
+        element: <ImportBggRanks />,
       },
       {
         path: "/search",

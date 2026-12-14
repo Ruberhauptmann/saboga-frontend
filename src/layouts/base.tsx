@@ -25,14 +25,12 @@ const navElements: NavItem[] = [
     ],
   },
   {
-    label: "Networks",
-    submenu: [
-      { label: "Boardgames", to: "/network/boardgames" },
-      { label: "Categories", to: "/network/categories" },
-      { label: "Designers", to: "/network/designers" },
-      { label: "Families", to: "/network/families" },
-      { label: "Mechanics", to: "/network/mechanics" },
-    ],
+    label: "Graphs",
+    to: "/graphs",
+  },
+  {
+    label: "Import",
+    to: "/import",
   },
 ];
 
