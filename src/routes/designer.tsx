@@ -4,6 +4,7 @@ import {
   useLoaderData,
 } from "react-router-dom";
 import EntityNetwork from "../components/entityNetwork";
+import SimilarEntities from "../components/similarEntities";
 
 type Designer = components["schemas"]["DesignerDetail"];
 
@@ -24,6 +25,12 @@ function Designer() {
       ))}
 
       <EntityNetwork graphType="designer" bggId={designer.bgg_id} />
+
+      <SimilarEntities
+        graphType="designer"
+        bggId={designer.bgg_id}
+        basePath="/designer"
+      />
     </div>
   );
 }

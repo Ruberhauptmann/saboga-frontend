@@ -18,6 +18,7 @@ const TYPE_LABELS: Record<string, string> = {
   family: "Families",
   designer_style: "Designer styles",
   category_mechanic: "Category ↔ mechanics",
+  heterogeneous: "Games ↔ attributes",
 };
 
 function Graphs() {
@@ -28,6 +29,19 @@ function Graphs() {
       <title>Graphs</title>
 
       <h1 className="text-2xl mb-4">Pattern graphs</h1>
+
+      {/* The heterogeneous graph is not part of the /graphs list response,
+          but its detail endpoint (taste map) always exists once built. */}
+      <Link
+        to="/graphs/heterogeneous"
+        className="block bg-base-200 hover:bg-base-300 rounded-md p-4 mb-2"
+      >
+        <p className="text-lg font-semibold">Games ↔ attributes</p>
+        <p className="text-sm opacity-70">
+          Taste map: games placed by node2vec embeddings of their mechanics
+          and categories.
+        </p>
+      </Link>
 
       {graphs.length === 0 ? (
         <p>No graphs built yet.</p>

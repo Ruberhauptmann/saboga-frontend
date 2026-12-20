@@ -334,6 +334,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/graphs/{graph_type}/similar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The most similar entities to one node, inside a stored graph.
+         *
+         *     On weighted projections similarity is cosine over lift vectors
+         *     (entities that co-occur with the same partners at similar rates,
+         *     relative to chance); on the heterogeneous game-attribute graph it is
+         *     node2vec cosine similarity when the snapshot carries embeddings,
+         *     falling back to IDF-weighted Jaccard over the mechanic/category sets
+         *     of two games — a "if you like this game" lookup.
+         */
+        get: operations["graphs_similar_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mechanics/": {
         parameters: {
             query?: never;
@@ -562,11 +588,16 @@ export interface components {
             degree?: number;
             weighted_degree?: number;
             is_bridge?: boolean;
+            overlap_communities?: number[];
             game_count?: number | null;
             /** Format: double */
             avg_rating?: number | null;
             /** Format: double */
             avg_rank?: number | null;
+            bgg_rank?: number | null;
+            /** Format: double */
+            bgg_average_rating?: number | null;
+            year_published?: number | null;
         };
         GraphPath: {
             graph_type: string;
@@ -574,6 +605,12 @@ export interface components {
             target: string;
             distance: number;
             path: components["schemas"]["GraphNode"][];
+        };
+        GraphSimilarity: {
+            graph_type: string;
+            source: components["schemas"]["GraphNode"];
+            results: components["schemas"]["SimilarNode"][];
+            meta: unknown;
         };
         GraphSummary: {
             graph_type: string;
@@ -655,6 +692,28 @@ export interface components {
         SearchResult: {
             type: string;
             data: unknown;
+        };
+        SimilarNode: {
+            id: string;
+            label: string;
+            bgg_id?: number | null;
+            community?: number | null;
+            degree?: number;
+            weighted_degree?: number;
+            is_bridge?: boolean;
+            overlap_communities?: number[];
+            game_count?: number | null;
+            /** Format: double */
+            avg_rating?: number | null;
+            /** Format: double */
+            avg_rank?: number | null;
+            bgg_rank?: number | null;
+            /** Format: double */
+            bgg_average_rating?: number | null;
+            year_published?: number | null;
+            /** Format: double */
+            similarity: number;
+            shared_neighbors: number;
         };
         StatsResponse: {
             totals: components["schemas"]["Totals"];
@@ -1051,6 +1110,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GraphPath"];
+                };
+            };
+        };
+    };
+    graphs_similar_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                graph_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphSimilarity"];
                 };
             };
         };

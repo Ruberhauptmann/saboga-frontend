@@ -1,5 +1,6 @@
 import { Link, useLoaderData, useNavigation } from "react-router-dom";
 import GraphView, { type GraphSnapshot } from "../components/graphView";
+import TasteMap from "../components/tasteMap";
 import PathFinder from "../components/pathFinder";
 
 const GRAPH_TYPES = [
@@ -9,6 +10,7 @@ const GRAPH_TYPES = [
   "family",
   "designer_style",
   "category_mechanic",
+  "heterogeneous",
 ] as const;
 
 const TYPE_LABELS: Record<string, string> = {
@@ -18,6 +20,7 @@ const TYPE_LABELS: Record<string, string> = {
   family: "Families",
   designer_style: "Designer styles",
   category_mechanic: "Category ↔ mechanics",
+  heterogeneous: "Games ↔ attributes",
 };
 
 function Graph() {
@@ -55,7 +58,7 @@ function Graph() {
         </div>
       </div>
 
-      {meta && (
+      {meta && meta.node_count != null && (
         <div className="flex flex-wrap gap-4 text-sm">
           <span>
             <strong>{meta.node_count}</strong> nodes
@@ -80,14 +83,24 @@ function Graph() {
         </div>
       )}
 
-      <GraphView snapshot={snapshot} />
+      {snapshot.graph_type === "heterogeneous" ? (
+        <TasteMap
+          nodes={snapshot.nodes}
+          coords={snapshot.embeddings?.coords ?? {}}
+          method={snapshot.embeddings?.method}
+        />
+      ) : (
+        <>
+          <GraphView snapshot={snapshot} />
 
-      <p className="text-xs opacity-60">        Gold nodes are hubs (most connected), black nodes connect otherwise
+          <p className="text-xs opacity-60">        Gold nodes are hubs (most connected), black nodes connect otherwise
         separate clusters (bridges), other colors are communities. Edges are
         drawn between entities sharing games; use the controls above to hide
         weak edges or show them only while hovering. Click a node to open its
         page.
-      </p>
+          </p>
+        </>
+      )}
 
       <div className="grid md:grid-cols-2 gap-4">
         {meta && meta.hubs.length > 0 && (

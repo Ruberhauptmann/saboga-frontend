@@ -4,6 +4,7 @@ import {
   useLoaderData,
 } from "react-router-dom";
 import EntityNetwork from "../components/entityNetwork";
+import SimilarEntities from "../components/similarEntities";
 
 type Category = components["schemas"]["CategoryDetail"];
 
@@ -24,6 +25,12 @@ function Category() {
       ))}
 
       <EntityNetwork graphType="category" bggId={category.bgg_id} />
+
+      <SimilarEntities
+        graphType="category"
+        bggId={category.bgg_id}
+        basePath="/category"
+      />
     </div>
   );
 }

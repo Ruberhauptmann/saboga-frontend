@@ -4,6 +4,7 @@ import imageResolver from "../functions/imageResolver.tsx";
 import RankTrendChart, {
   type RankTrendPoint,
 } from "../components/rankTrendChart.tsx";
+import SimilarEntities from "../components/similarEntities.tsx";
 
 type BoardgameDetail = components["schemas"]["BoardgameDetail"];
 
@@ -110,6 +111,13 @@ function Boardgame() {
               ))}
             </div>
           </div>
+
+          <SimilarEntities
+            graphType="heterogeneous"
+            bggId={boardgame.bgg_id}
+            title="Similar games"
+            basePath="/boardgame"
+          />
         </div>
       </div>
     </div>

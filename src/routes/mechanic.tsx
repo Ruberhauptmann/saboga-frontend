@@ -4,6 +4,7 @@ import {
   useLoaderData,
 } from "react-router-dom";
 import EntityNetwork from "../components/entityNetwork";
+import SimilarEntities from "../components/similarEntities";
 
 type Mechanic = components["schemas"]["MechanicDetail"];
 
@@ -24,6 +25,12 @@ function Mechanic() {
       ))}
 
       <EntityNetwork graphType="mechanic" bggId={mechanic.bgg_id} />
+
+      <SimilarEntities
+        graphType="mechanic"
+        bggId={mechanic.bgg_id}
+        basePath="/mechanic"
+      />
     </div>
   );
 }

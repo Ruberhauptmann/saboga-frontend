@@ -30,6 +30,8 @@ type CommunityDetail = {
 export type GraphNode = {
   id: string;
   label: string;
+  /** Only on heterogeneous-graph nodes: "game", "mechanics" or "categories". */
+  type?: string;
   bgg_id: number;
   community: number | null;
   degree: number;
@@ -38,6 +40,10 @@ export type GraphNode = {
   game_count?: number;
   avg_rating?: number | null;
   avg_rank?: number | null;
+  /** Only on heterogeneous-graph game nodes. */
+  bgg_rank?: number | null;
+  bgg_average_rating?: number | null;
+  year_published?: number | null;
   /** Only set on synthesized cluster-map super-nodes. */
   community_id?: number;
 };
@@ -75,6 +81,12 @@ export type GraphSnapshot = {
   nodes: GraphNode[];
   edges: GraphEdge[];
   meta?: GraphMeta;
+  /** Only on the heterogeneous graph: node2vec taste-map coordinates. */
+  embeddings?: {
+    method?: string;
+    dimensions?: number;
+    coords?: Record<string, [number, number]>;
+  } | null;
 };
 
 const COMMUNITY_COLORS = [
